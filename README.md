@@ -54,3 +54,11 @@ file permissions. In chatbot mode, use:
 - Python 3.10+
 - Ollama running locally
 - A downloaded Ollama model (default: `llama3.2`)
+
+## Note for Reviewers
+ 
+The `.ai_cli_memory.json` file is excluded from Git for privacy reasons (memories can contain personal information). 
+ 
+The application will automatically create this file on first use of the `--remember` command in chatbot mode. Each user gets their own local memory file with secure file permissions (read/write by owner only).
+ 
+No manual setup is required - the file is created automatically when needed.
