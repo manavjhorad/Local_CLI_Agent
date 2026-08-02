@@ -1,4 +1,6 @@
-AI CLI TOOL — COMPLETE USER GUIDE
+AI written Summary for better undesrstanding (Remember AI can make mistakes so dont always go on what is written)
+++ You can also use the AI summarizer and chatbot for better understading of the project 
+
 =================================
 
 1. WHAT THIS PROJECT DOES
