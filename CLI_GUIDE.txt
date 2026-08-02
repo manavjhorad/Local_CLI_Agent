@@ -1,0 +1,265 @@
+AI CLI TOOL — COMPLETE USER GUIDE
+=================================
+
+1. WHAT THIS PROJECT DOES
+-------------------------
+This is a local command-line AI assistant. It uses Ollama on your computer,
+not an OpenAI cloud API. No OpenAI API key is required.
+
+The application provides three modes:
+
+  1. Summarizer
+     Turn pasted text into a concise three-bullet summary.
+
+  2. Chatbot
+     Ask questions in an ongoing conversation. It has temporary conversation
+     history for the current run and optional persistent memory across runs.
+
+  3. Tagger
+     Generate relevant lowercase tags for pasted content.
+
+
+2. PROJECT FILES
+----------------
+main.py             Starts the menu and routes to the selected mode.
+ai_client.py        Connects the application to the Ollama API.
+chatbot.py          Implements chatbot mode and memory commands.
+summarizer.py       Implements summarizer mode.
+tagger.py           Implements tagger mode.
+memory_store.py     Saves and loads persistent chatbot memories.
+.ai_cli_memory.json Created automatically after saving a persistent memory.
+requirements.txt    Notes that no external Python package is required.
+
+
+3. FIRST-TIME SETUP
+-------------------
+Install Ollama from https://ollama.com if it is not already installed.
+
+Download the default model:
+
+  ollama pull llama3.2
+
+Check the models that are available on your computer:
+
+  ollama list
+
+You should see an entry similar to:
+
+  llama3.2:latest
+
+
+4. STARTING OLLAMA
+------------------
+The application sends requests to this local address by default:
+
+  http://localhost:11434
+
+Usually, the Ollama application starts the server automatically. You can start
+it manually with:
+
+  ollama serve
+
+If you see this message instead:
+
+  Error: listen tcp 127.0.0.1:11434: bind: address already in use
+
+Ollama is already running. Do not start a second server; continue to the next
+section.
+
+
+5. RUNNING THE APPLICATION
+--------------------------
+Start the menu:
+
+  python3 main.py
+
+Available choices:
+
+  1  Summarizer
+  2  Chatbot
+  3  Tagger
+  q  Quit
+
+You can also launch a mode directly:
+
+  python3 main.py --mode summarize
+  python3 main.py --mode chat
+  python3 main.py --mode tag
+
+
+6. SUMMARIZER MODE
+------------------
+Choose option 1, paste one or more lines of text, then enter this on a new
+line:
+
+  --submit
+
+The tool returns exactly three bullet points. To cancel before submitting:
+
+  --cancel
+
+Example:
+
+  Artificial intelligence can automate repetitive work, support learning,
+  and assist people with writing and analysis. Important decisions should
+  still be checked by people.
+  --submit
+
+
+7. TAGGER MODE
+--------------
+Choose option 3, paste content, then enter:
+
+  --submit
+
+The tool generates a comma-separated set of relevant tags and displays them as
+a list. Use --cancel to exit without processing your text.
+
+
+8. CHATBOT MODE
+---------------
+Choose option 2 to begin a conversation. Type any normal question and press
+Enter. The chatbot keeps the current conversation in memory while the app is
+open, so it can refer to earlier messages in that session.
+
+Chatbot commands:
+
+  --quit
+    Leave chatbot mode and return to the main menu.
+
+  --clear
+    Clear only the temporary conversation history for the current session.
+    Persistent memories are not deleted.
+
+  --history
+    Show how many question-and-answer exchanges are in the current session.
+
+
+9. PERSISTENT CHATBOT MEMORY
+----------------------------
+Persistent memory remains available after you quit and restart the application.
+It is stored locally in this project folder in:
+
+  .ai_cli_memory.json
+
+This file is excluded from Git to help avoid accidentally uploading personal
+information. It is saved with private file permissions on supported systems.
+
+Use persistent memory only for facts or preferences you want the chatbot to
+remember, for example a preferred programming language or response style.
+
+Commands:
+
+  --remember <fact or preference>
+    Save a new fact. Example:
+    --remember My name is Manav and I prefer concise answers.
+
+  --memory
+    List all saved memories with their numbers.
+
+  --edit-memory <number> <new fact>
+    Replace a saved memory. Example:
+    --edit-memory 1 My name is Manav and I prefer detailed answers.
+
+  --forget <number>
+    Delete one saved memory. Example:
+    --forget 1
+
+  --clear-memory
+    Delete every saved memory after a y/N confirmation.
+
+TESTING PERSISTENT MEMORY
+-------------------------
+1. Start the app and choose Chatbot mode.
+2. Enter:
+
+     --remember My name is Manav and I like Python.
+
+3. Enter:
+
+     --memory
+
+4. Enter --quit, start the app again, and choose Chatbot mode.
+5. Enter --memory. The same fact should appear.
+6. Ask:
+
+     What is my name and which language do I like?
+
+The chatbot should use the saved information when it is relevant.
+
+
+10. MODEL CONFIGURATION
+-----------------------
+The project is intentionally configured to use the local `llama3.2` model at
+`http://localhost:11434`. No API key, `.env` file, or additional Python
+package installation is required.
+
+If you later want to use a different model, change this line in ai_client.py:
+
+  MODEL_ID = "llama3.2"
+
+For example, change it to:
+
+  MODEL_ID = "mistral"
+
+First make sure the model is available:
+
+  ollama pull mistral
+  ollama list
+
+
+11. HOW THE CONNECTION WORKS
+----------------------------
+1. You enter text in one of the CLI modes.
+2. The application creates a chat request with your text and the mode's
+   instructions.
+3. ai_client.py sends that request to Ollama's local /api/chat endpoint.
+4. Ollama runs the selected downloaded model locally.
+5. The response is displayed in your terminal.
+
+For Chatbot mode, temporary message history and any persistent memory are also
+provided to the model as context. Persistent memory is only a local file; it is
+not automatically sent anywhere except to your configured Ollama server when
+you are using the chatbot.
+
+
+12. TROUBLESHOOTING
+------------------
+Problem: "Could not reach Ollama at http://localhost:11434"
+Solution: Open the Ollama app or run:
+
+  ollama serve
+
+Problem: "bind: address already in use" after running ollama serve
+Solution: Ollama is already running. Do not run ollama serve again.
+
+Problem: Ollama says the model cannot be found
+Solution: Download the model and confirm its name:
+
+  ollama pull llama3.2
+  ollama list
+
+Problem: "python: command not found"
+Solution: On this Mac, use python3 instead:
+
+  python3 main.py
+
+Problem: The app is slow on the first request
+Solution: Ollama may be loading the model into memory. Later requests are
+usually faster. Smaller models generally run more quickly.
+
+Problem: I want to remove one stored personal fact
+Solution: Run --memory to find its number, then run --forget <number>.
+
+Problem: I want to erase all stored personal facts
+Solution: Run --clear-memory in Chatbot mode and confirm with y.
+
+
+13. PRIVACY NOTES
+-----------------
+With the default configuration, model inference runs through local Ollama.
+Your persistent memories are saved locally in .ai_cli_memory.json. Keep that
+file private. Do not remove it from .gitignore or commit it to a repository.
+
+This project is configured for local Ollama, so it does not need an API key or
+a cloud connection.
