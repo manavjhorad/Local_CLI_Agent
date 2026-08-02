@@ -1,4 +1,4 @@
-# AI CLI Tool v2 — Ollama Edition
+# AI CLI Tool  — Powered by Ollama 
 
 A command-line AI assistant powered by a local Ollama model with three modes and conversation memory.
 
@@ -19,7 +19,7 @@ ollama pull llama3.2
 ollama serve
 ```
 
-The app uses `llama3.2` by default. No API key, `.env` file, or Python package installation is required.
+The app uses `llama3.2` by default.
 
 ### 2. Run
 
