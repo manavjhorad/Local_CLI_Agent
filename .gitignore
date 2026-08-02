@@ -1,7 +1,5 @@
-# Virtual environment
-venv/
-env/
-.env
+# These are the file which are being ignore as we have to main tain the privacy of the system
+
 .ai_cli_memory.json
 
 # Python cache
